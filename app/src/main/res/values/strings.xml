@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Silicon Ascent</string>
+    <string name="company_name">Qualcomm</string>
+    <string name="rival_name">Nvidia</string>
+    <string name="nav_command">Command</string>
+    <string name="nav_pmic_tech">PMIC &amp; R&amp;D</string>
+    <string name="nav_empire">Empire</string>
+    <string name="nav_ladder">Ladder</string>
+    <string name="launch_tagline">SEMI-ANNUAL PMIC-TO-EMPIRE SIM</string>
+    <string name="launch_subtitle">Advance every 6 months (H1/H2) from Engineer to CEO before age 65. Promotions require 1yr→2yr→3yr→4yr tenure through Principal, then free-for-all to CEO. Earn President Trump\'s endorsement, curb tariffs &amp; China chip limits, stop MegaSpeed &amp; Russian tech-theft spies, and beat Nvidia/Intel/AMD.</string>
+    <string name="btn_start_career">Begin Career · Age 24 H1</string>
+    <string name="btn_new_career">Restart Career</string>
+    <string name="btn_advance_quarter">Next 6 Months</string>
+    <string name="btn_end_turn">End 6 Mo</string>
+    <string name="btn_choose_decision">Select a Decision</string>
+    <string name="cd_lab_banner">Qualcomm PMIC cleanroom probe station and oscilloscope</string>
+    <string name="cd_datacenter_banner">Hyperscale Qualcomm versus Nvidia, Intel, and AMD data center battle</string>
+    <string name="cd_singularity_art">Contained neural singularity core</string>
+    <string name="cd_reset_run">Restart career simulation</string>
+    <string name="cd_guide_help">Open engineering briefing</string>
+</resources>

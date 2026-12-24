@@ -1,0 +1,6 @@
+{
+  "name": "Silicon Ascent",
+  "description": "Build a Qualcomm tech empire from the PMIC team to CEO before age 65, pivoting from mobile to data centers against Nvidia while preventing the Singularity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
