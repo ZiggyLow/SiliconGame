@@ -1,6 +1,10 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,9 +42,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -234,7 +240,7 @@ fun CommandScreen(
                 ) {
                     MiniStatusBadge(
                         icon = if (state.megaSpeedSpyThreat >= 65) Icons.Filled.Warning else Icons.Filled.Shield,
-                        label = "MegaSpeed Spy",
+                        label = "Alice · MegaSpeed",
                         sub = "${state.megaSpeedSpyThreat}% Leak Risk",
                         accent = if (state.megaSpeedSpyThreat >= 65) palette.crimson else palette.amber,
                         modifier = Modifier.weight(1f)
@@ -584,17 +590,31 @@ private fun ChoiceOptionCard(
     onClick: () -> Unit
 ) {
     val palette = LocalSiliconPalette.current
+    val cardScale by animateFloatAsState(
+        targetValue = if (isSelected) 1.022f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "choice_scale"
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) palette.cyanContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.surface,
+        label = "choice_bg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) palette.cyan else palette.border,
+        label = "choice_border"
+    )
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .scale(cardScale)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .testTag("choice_${choice.id}"),
         shape = RoundedCornerShape(14.dp),
-        color = if (isSelected) palette.cyanContainer.copy(alpha = 0.72f) else MaterialTheme.colorScheme.surface,
+        color = bgColor,
         border = BorderStroke(
-            width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) palette.cyan else palette.border
+            width = if (isSelected) 2.5.dp else 1.dp,
+            color = borderColor
         )
     ) {
         Column(

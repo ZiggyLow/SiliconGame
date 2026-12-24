@@ -35,6 +35,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +63,7 @@ fun LaunchBriefingScreen(
     selectedDifficulty: Difficulty,
     onSelectDifficulty: (Difficulty) -> Unit,
     onStartCareer: () -> Unit,
+    onReplayIntro: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val palette = LocalSiliconPalette.current
@@ -237,6 +239,24 @@ fun LaunchBriefingScreen(
                 Text(
                     text = stringResource(id = R.string.btn_start_career),
                     style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            OutlinedButton(
+                onClick = onReplayIntro,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("watch_intro_button"),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, palette.amber.copy(alpha = 0.7f))
+            ) {
+                Icon(imageVector = Icons.Filled.Refresh, contentDescription = null, tint = palette.amber)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Watch Intro · Koala, Tree & Lemon Dance",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.amber
                 )
             }
         }

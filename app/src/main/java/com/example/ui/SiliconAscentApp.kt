@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -65,6 +66,9 @@ import com.example.model.GameOutcome
 import com.example.model.GameState
 import com.example.model.MainTab
 import com.example.ui.components.CleanroomGridBackground
+import com.example.ui.components.DecisionExplosionOverlay
+import com.example.ui.components.IntroDanceScreen
+import com.example.ui.components.rememberBurstShakeOffset
 import com.example.ui.screens.CareerLadderScreen
 import com.example.ui.screens.CommandScreen
 import com.example.ui.screens.EmpireWarRoomScreen
@@ -81,38 +85,58 @@ fun SiliconAscentApp(
     viewModel: EmpireViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val shakeOffset = rememberBurstShakeOffset(state.activeBurst)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        CleanroomGridBackground()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .offset { shakeOffset }
+        ) {
+            CleanroomGridBackground()
 
-        when {
-            !state.isStarted -> {
-                LaunchBriefingScreen(
-                    selectedDifficulty = state.difficulty,
-                    onSelectDifficulty = viewModel::selectDifficulty,
-                    onStartCareer = { viewModel.startNewGame(state.difficulty) }
-                )
-            }
-
-            state.outcome != GameOutcome.Ongoing -> {
-                OutcomeScreen(
-                    outcome = state.outcome,
-                    onRestart = { viewModel.startNewGame(state.difficulty) }
-                )
-            }
-
-            else -> {
-                if (state.selectedTab != MainTab.COMMAND) {
-                    BackHandler {
-                        viewModel.selectTab(MainTab.COMMAND)
-                    }
+            when {
+                state.showIntro -> {
+                    IntroDanceScreen(
+                        onFinished = viewModel::dismissIntro
+                    )
                 }
-                ActiveSimulationShell(
-                    state = state,
-                    viewModel = viewModel
-                )
+
+                !state.isStarted -> {
+                    LaunchBriefingScreen(
+                        selectedDifficulty = state.difficulty,
+                        onSelectDifficulty = viewModel::selectDifficulty,
+                        onStartCareer = { viewModel.startNewGame(state.difficulty) },
+                        onReplayIntro = viewModel::replayIntro
+                    )
+                }
+
+                state.outcome != GameOutcome.Ongoing -> {
+                    OutcomeScreen(
+                        outcome = state.outcome,
+                        onRestart = { viewModel.startNewGame(state.difficulty) }
+                    )
+                }
+
+                else -> {
+                    if (state.selectedTab != MainTab.COMMAND) {
+                        BackHandler {
+                            viewModel.selectTab(MainTab.COMMAND)
+                        }
+                    }
+                    ActiveSimulationShell(
+                        state = state,
+                        viewModel = viewModel
+                    )
+                }
             }
         }
+
+        // Explosive non-blocking decision reaction VFX overlay
+        DecisionExplosionOverlay(
+            burst = state.activeBurst,
+            onBurstFinished = viewModel::clearBurst
+        )
 
         if (state.showGuideDialog) {
             EngineeringGuideDialog(

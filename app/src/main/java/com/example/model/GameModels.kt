@@ -458,10 +458,12 @@ enum class MainTab {
 }
 
 data class GameState(
+    val showIntro: Boolean = true,
     val isStarted: Boolean = false,
     val difficulty: Difficulty = Difficulty.STANDARD,
     val selectedTab: MainTab = MainTab.COMMAND,
     val showGuideDialog: Boolean = false,
+    val activeBurst: ActionBurst? = null,
 
     // Semi-Annual Clock (2 half-years = 1 year: H1 = Jan-Jun, H2 = Jul-Dec)
     val turn: Int = 1,

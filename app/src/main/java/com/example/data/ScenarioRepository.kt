@@ -342,16 +342,16 @@ object ScenarioRepository {
         QuarterlyEvent(
             id = "spy_megaspeed_insider",
             category = EventCategory.ESPIONAGE,
-            title = "Insider Leak Alert: MegaSpeed Spy in PMIC Lab!",
+            title = "Insider Leak Alert: MegaSpeed Spy Alice Huang!",
             contextBadge = "Counter-Intel Alert",
-            narrative = "Security logs flag a mysterious contractor attempting to exfiltrate your 48V PMIC schematics and AI rack roadmap to an external server linked to a MegaSpeed corporate spy ring.",
+            narrative = "Security logs catch MegaSpeed operative Alice Huang sneaking near the 48V PMIC benches with a cyber-scanner, trying to exfiltrate your AI rack roadmap before the midnight jet departs.",
             minRank = CareerRank.ENGINEER,
             maxRank = CareerRank.CEO,
             choices = listOf(
                 DilemmaChoice(
                     id = "megaspeed_sting",
                     title = "Run Silent Honeypot Sting & Feed Fake Resistor Values",
-                    subtitle = "Catch the leak cold and embarrass MegaSpeed's copycat silicon!",
+                    subtitle = "Catch Alice Huang cold and embarrass MegaSpeed's copycat silicon!",
                     impactTags = listOf("-30 MegaSpeed", "+12 Clout", "+72 XP", "+2.4% Stock"),
                     delta = StatDelta(
                         megaSpeedSpyDelta = -30,
@@ -360,7 +360,7 @@ object ScenarioRepository {
                         stockDeltaPct = 2.4f,
                         qualcommDcShare = 1.6f
                     ),
-                    outcomeSummary = "Busted! The insider grabbed decoy schematics—MegaSpeed's copycat boards fizzled while Qualcomm protected every patent."
+                    outcomeSummary = "Busted! Alice Huang grabbed decoy schematics—MegaSpeed's copycat boards fizzled while Qualcomm protected every patent."
                 ),
                 DilemmaChoice(
                     id = "megaspeed_lockdown",

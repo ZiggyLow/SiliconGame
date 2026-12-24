@@ -2,6 +2,8 @@ package com.example.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.example.data.ScenarioRepository
+import com.example.model.ActionBurst
+import com.example.model.BurstStyle
 import com.example.model.CareerLogEntry
 import com.example.model.CareerRank
 import com.example.model.Difficulty
@@ -14,6 +16,7 @@ import com.example.model.MainTab
 import com.example.model.PowerRailMode
 import com.example.model.QuarterlyEvent
 import com.example.model.QuickOperation
+import com.example.model.TauntCharacter
 import com.example.model.TechUpgrade
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +32,93 @@ class EmpireViewModel : ViewModel() {
 
     private val seenRecentEventIds = ArrayDeque<String>()
     private var nextLogId = 1
+    private var nextBurstId = 1L
+
+    fun dismissIntro() {
+        _state.update { it.copy(showIntro = false) }
+    }
+
+    fun replayIntro() {
+        _state.update { it.copy(showIntro = true, activeBurst = null) }
+    }
+
+    fun clearBurst(burstId: Long) {
+        _state.update { current ->
+            if (current.activeBurst?.id == burstId) current.copy(activeBurst = null) else current
+        }
+    }
+
+    private val koalaTaunts = listOf(
+        "Nice move! Still on PTO!",
+        "Cool spreadsheet. BRB Byron Bay!",
+        "You work, I sip coconuts!",
+        "Wake me up when you hit VP!"
+    )
+    private val treeTaunts = listOf(
+        "HEH HEH! Needs more chaos!",
+        "Oops, I nudged your power rail!",
+        "Shedding pine on your bonus!",
+        "Pure evil, totally silly!"
+    )
+    private val aliceTaunts = listOf(
+        "Cute schematics—thanks!",
+        "MegaSpeed sends regards!",
+        "Catch me if you can!",
+        "Nice lock... too bad I copied it!"
+    )
+    private val trioTaunts = listOf(
+        "ALL THREE OF US? GOOD LUCK!",
+        "PTO + CHAOS + MEGASPEED!"
+    )
+
+    private fun pickTauntCharacter(id: Long, hint: TauntCharacter? = null): TauntCharacter {
+        if (hint != null) return hint
+        return when ((id % 4).toInt()) {
+            0 -> TauntCharacter.KOALA_WALKER
+            1 -> TauntCharacter.CHRISTMAS_TREE
+            2 -> TauntCharacter.ALICE_HUANG_SPY
+            else -> TauntCharacter.CHRISTMAS_TREE
+        }
+    }
+
+    private fun pickTauntLine(char: TauntCharacter, id: Long, override: String? = null): String {
+        if (!override.isNullOrBlank()) return override
+        return when (char) {
+            TauntCharacter.KOALA_WALKER -> koalaTaunts[(id % koalaTaunts.size).toInt()]
+            TauntCharacter.CHRISTMAS_TREE -> treeTaunts[(id % treeTaunts.size).toInt()]
+            TauntCharacter.ALICE_HUANG_SPY -> aliceTaunts[(id % aliceTaunts.size).toInt()]
+            TauntCharacter.TRIO_CHAOS -> trioTaunts[(id % trioTaunts.size).toInt()]
+            TauntCharacter.NONE -> ""
+        }
+    }
+
+    private fun makeBurst(
+        style: BurstStyle,
+        headline: String,
+        subline: String,
+        chips: List<String> = emptyList(),
+        intensity: Float = 1.0f,
+        shakeMagnitude: Float = 1.0f,
+        includeMegaSpeedFlyby: Boolean = false,
+        tauntCharacter: TauntCharacter? = null,
+        tauntLine: String? = null
+    ): ActionBurst {
+        val id = nextBurstId++
+        val chosen = pickTauntCharacter(id, tauntCharacter)
+        val line = pickTauntLine(chosen, id, tauntLine)
+        return ActionBurst(
+            id = id,
+            style = style,
+            headline = headline,
+            subline = subline,
+            chips = chips,
+            intensity = intensity,
+            shakeMagnitude = shakeMagnitude,
+            includeMegaSpeedFlyby = includeMegaSpeedFlyby || chosen == TauntCharacter.ALICE_HUANG_SPY || chosen == TauntCharacter.TRIO_CHAOS,
+            tauntCharacter = chosen,
+            tauntLine = line
+        )
+    }
 
     fun selectDifficulty(difficulty: Difficulty) {
         _state.update { it.copy(difficulty = difficulty) }
@@ -67,6 +157,7 @@ class EmpireViewModel : ViewModel() {
         )
 
         _state.value = GameState(
+            showIntro = false,
             isStarted = true,
             difficulty = difficulty,
             selectedTab = MainTab.COMMAND,
@@ -187,6 +278,14 @@ class EmpireViewModel : ViewModel() {
                         singularityIndex = (current.singularityIndex - 8).coerceIn(0, 100),
                         irvinPowerCooldown = 5,
                         lastOutcomeBanner = "Irvin Jacobs' Founder's Shield activated! Cleanroom stabilized & board inspired.",
+                        activeBurst = makeBurst(
+                            style = BurstStyle.FOUNDER_ULTIMATE,
+                            headline = "IRVIN JACOBS: SHIELD!",
+                            subline = "Cleanroom stabilized & board inspired",
+                            chips = listOf("+22% PMIC", "-16°C", "+15 HQ", "-8% Sing"),
+                            intensity = 1.45f,
+                            shakeMagnitude = 1.35f
+                        ),
                         logs = (listOf(log) + current.logs).take(35)
                     )
                     evaluateProgressionAndOutcome(updated)
@@ -215,6 +314,14 @@ class EmpireViewModel : ViewModel() {
                         qcomIndex = current.qcomIndex * 1.07f,
                         paulPowerCooldown = 5,
                         lastOutcomeBanner = "Paul Jacobs' Gala Catalyst ignited investors! +$140M & +7% QCOM stock pop.",
+                        activeBurst = makeBurst(
+                            style = BurstStyle.GALA_FIREWORKS,
+                            headline = "PAUL JACOBS: GALA BLAST!",
+                            subline = "Investors dazzled across San Diego",
+                            chips = listOf("+$140M", "+3.0% DC", "+7% QCOM", "-15% Cristy"),
+                            intensity = 1.45f,
+                            shakeMagnitude = 1.25f
+                        ),
                         logs = (listOf(log) + current.logs).take(35)
                     )
                     evaluateProgressionAndOutcome(updated)
@@ -238,6 +345,14 @@ class EmpireViewModel : ViewModel() {
                         qcomIndex = current.qcomIndex * 1.05f,
                         trumpPowerCooldown = 5,
                         lastOutcomeBanner = "Presidential Trade Exemption enacted! -12% Tariffs, -14% China Limits & +$110M boost.",
+                        activeBurst = makeBurst(
+                            style = BurstStyle.TRADE_SHIELD,
+                            headline = "TARIFF SHIELD ENACTED!",
+                            subline = "Presidential exemption ignites QCOM",
+                            chips = listOf("-12% Tariff", "-14% CN Lim", "+$110M", "+5% QCOM"),
+                            intensity = 1.45f,
+                            shakeMagnitude = 1.3f
+                        ),
                         logs = (listOf(log) + current.logs).take(35)
                     )
                     evaluateProgressionAndOutcome(updated)
@@ -393,7 +508,17 @@ class EmpireViewModel : ViewModel() {
                 megaSpeedSpyThreat = megaSpy,
                 russianSpyThreat = rusSpy,
                 qcomIndex = qcomIdx,
-                lastOutcomeBanner = banner
+                lastOutcomeBanner = banner,
+                activeBurst = when (op) {
+                    QuickOperation.VI_STRESS_SWEEP -> makeBurst(BurstStyle.THERMAL_SURGE, "THERMAL SWEEP!", "Rails stabilized & cooled", listOf("+12% PMIC", "-10°C", "+16% Irvin"), 0.95f, 0.8f, tauntCharacter = TauntCharacter.CHRISTMAS_TREE, tauntLine = "Hey! I liked those spikes!")
+                    QuickOperation.EXEC_COALITION -> makeBurst(BurstStyle.BOARDROOM_CLASH, "COALITION STRIKE!", "CEO Cristy Lamon rattled", listOf("+10 Clout", "-10% Cristy", "+45 XP"), 1.0f, 0.9f, tauntCharacter = TauntCharacter.KOALA_WALKER, tauntLine = "Don't drag me into board drama!")
+                    QuickOperation.DATACENTER_SPRINT -> makeBurst(BurstStyle.HYPERSCALE_NOVA, "DC SILICON SPRINT!", "Attacking Nvidia, Intel & AMD", listOf("+7% Pivot", "+DC Share", "+2.2% QCOM"), 1.15f, 1.1f, tauntCharacter = TauntCharacter.ALICE_HUANG_SPY, tauntLine = "Ooo, fresh DC rack blueprints!")
+                    QuickOperation.HUMAN_GUARDRAIL -> makeBurst(BurstStyle.SINGULARITY_RIFT, "ALIGNMENT FUSE!", "Singularity pushed back", listOf("-12% Singularity", "+4 Clout"), 1.0f, 0.9f, tauntCharacter = TauntCharacter.CHRISTMAS_TREE, tauntLine = "Aww, no robot uprising today?")
+                    QuickOperation.AUTO_IOT_DEFENSE -> makeBurst(BurstStyle.AUTO_TURBO, "AUTO/IOT TURBO!", "Pushback vs BYD EV silicon", listOf("+3.5% Auto", "-8 BYD Threat"), 1.0f, 0.95f, tauntCharacter = TauntCharacter.KOALA_WALKER, tauntLine = "Wake me when the EV drives itself!")
+                    QuickOperation.PAUL_GALA_SCOUT -> makeBurst(BurstStyle.GALA_FIREWORKS, "VIP GALA NIGHT!", "Paul Jacobs works the room", listOf("+34% Paul", "+5 Clout", "+1.8% QCOM"), 1.1f, 0.85f, tauntCharacter = TauntCharacter.KOALA_WALKER, tauntLine = "Hey, save me a VIP invite!")
+                    QuickOperation.TRADE_SUMMIT -> makeBurst(BurstStyle.TRADE_SHIELD, "DC TRADE SUMMIT!", "Tariffs eased in Washington", listOf("+25% Trump", "-6% Tariff", "-5% CN"), 1.1f, 0.9f, tauntCharacter = TauntCharacter.ALICE_HUANG_SPY, tauntLine = "Tariffs down? MegaSpeed noticed!")
+                    QuickOperation.COUNTER_INTEL_AUDIT -> makeBurst(BurstStyle.COUNTER_INTEL_SWEEP, "CLEANROOM SWEEP!", "Leaks purged & locked down", listOf("-20 MegaSpeed", "-20 Russia"), 1.05f, 0.95f, includeMegaSpeedFlyby = true, tauntCharacter = TauntCharacter.ALICE_HUANG_SPY, tauntLine = "Yikes! Gotta jet—BYE!")
+                }
             )
             evaluateProgressionAndOutcome(updated)
         }
@@ -463,6 +588,14 @@ class EmpireViewModel : ViewModel() {
                 russianSpyThreat = newRusSpy,
                 qcomIndex = current.qcomIndex * 1.024f,
                 lastOutcomeBanner = "Deployed ${upgrade.name} (${upgrade.effectLabel})",
+                activeBurst = makeBurst(
+                    style = BurstStyle.TECH_DEPLOY,
+                    headline = upgrade.name.uppercase(),
+                    subline = "R&D deployment complete",
+                    chips = listOf(upgrade.effectLabel),
+                    intensity = 1.12f,
+                    shakeMagnitude = 0.85f
+                ),
                 logs = (listOf(log) + current.logs).take(35)
             )
             evaluateProgressionAndOutcome(updated)
@@ -498,6 +631,16 @@ class EmpireViewModel : ViewModel() {
                 } else {
                     "Promoted to ${targetRank.title}! $tenureNote"
                 },
+                activeBurst = makeBurst(
+                    style = BurstStyle.PROMOTION_SUPERNOVA,
+                    headline = "${targetRank.title.uppercase()}!",
+                    subline = "Rank ${targetRank.level}/10 unlocked · +$${targetRank.halfYearBudgetM * 2}M",
+                    chips = listOf("+8 Clout", "+3.8% QCOM", "Level ${targetRank.level}"),
+                    intensity = 1.55f,
+                    shakeMagnitude = 1.5f,
+                    tauntCharacter = TauntCharacter.TRIO_CHAOS,
+                    tauntLine = "PROMOTED?! UH-OH, CALL MEGASPEED!"
+                ),
                 logs = (listOf(log) + current.logs).take(35)
             )
             evaluateProgressionAndOutcome(updated)
@@ -778,6 +921,51 @@ class EmpireViewModel : ViewModel() {
                 currentEvent = nextEvent,
                 selectedChoiceId = null,
                 lastOutcomeBanner = "Age ${current.age} H${current.halfYear} complete → Age $nextAge H$nextHalfYear: ${choice.outcomeSummary}$spyBannerAddon",
+                activeBurst = run {
+                    val spyBreach = spyBannerAddon.isNotBlank()
+                    val style = when {
+                        spyBreach || event.category == EventCategory.ESPIONAGE -> BurstStyle.ESPIONAGE_ALERT
+                        event.category == EventCategory.PMIC_CRISIS -> BurstStyle.THERMAL_SURGE
+                        event.category == EventCategory.OFFICE_POLITICS -> BurstStyle.BOARDROOM_CLASH
+                        event.category == EventCategory.DATACENTER_WAR -> BurstStyle.HYPERSCALE_NOVA
+                        event.category == EventCategory.MOBILE_AUTO_WAR -> BurstStyle.AUTO_TURBO
+                        event.category == EventCategory.SINGULARITY_DILEMMA -> BurstStyle.SINGULARITY_RIFT
+                        event.category == EventCategory.GEOPOLITICS -> BurstStyle.TRADE_SHIELD
+                        event.category == EventCategory.SAN_DIEGO_DISASTER -> BurstStyle.SEISMIC_QUAKE
+                        event.category == EventCategory.FOUNDER_MISSION -> BurstStyle.GALA_FIREWORKS
+                        else -> BurstStyle.TECH_DEPLOY
+                    }
+                    val isMegaSpeedEvent = event.id.contains("megaspeed", ignoreCase = true)
+                    val chosenTaunt = when {
+                        spyBreach -> TauntCharacter.TRIO_CHAOS
+                        isMegaSpeedEvent || event.category == EventCategory.ESPIONAGE -> TauntCharacter.ALICE_HUANG_SPY
+                        event.narrative.contains("Koala", ignoreCase = true) || event.title.contains("Koala", ignoreCase = true) -> TauntCharacter.KOALA_WALKER
+                        event.narrative.contains("Christmas Tree", ignoreCase = true) || event.title.contains("Tree", ignoreCase = true) -> TauntCharacter.CHRISTMAS_TREE
+                        event.category == EventCategory.SAN_DIEGO_DISASTER -> TauntCharacter.TRIO_CHAOS
+                        else -> null // Auto-rotates Koala, Christmas Tree & Alice Huang!
+                    }
+                    val chosenLine = when {
+                        spyBreach -> "ALICE HUANG ESCAPED ON MEGASPEED!"
+                        isMegaSpeedEvent -> "Alice Huang says: nice cleanroom!"
+                        event.category == EventCategory.SAN_DIEGO_DISASTER -> "Earthquake party! We're still dancing!"
+                        else -> null
+                    }
+                    makeBurst(
+                        style = style,
+                        headline = if (spyBreach) "IP BREACH DETECTED!" else choice.title.uppercase(),
+                        subline = if (spyBreach) spyBannerAddon.trim() else "Age $nextAge H$nextHalfYear · ${event.title}",
+                        chips = choice.impactTags.take(4),
+                        intensity = if (spyBreach || event.category == EventCategory.SAN_DIEGO_DISASTER) 1.45f else 1.18f,
+                        shakeMagnitude = when {
+                            spyBreach || event.category == EventCategory.SAN_DIEGO_DISASTER -> 1.65f
+                            delta.junctionTemp >= 6 || delta.pmicHealth <= -10 -> 1.35f
+                            else -> 1.0f
+                        },
+                        includeMegaSpeedFlyby = spyBreach || isMegaSpeedEvent,
+                        tauntCharacter = chosenTaunt,
+                        tauntLine = chosenLine
+                    )
+                },
                 zeroBlowupStreakHalfYears = newStreak,
                 history = (current.history + newHistoryPoint).takeLast(32),
                 logs = (listOf(newLog) + current.logs).take(35)
